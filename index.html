@@ -933,11 +933,25 @@ function disc(){return cpOn();}
 function unitPrice(){return disc()?(cp.discountAmount!=null?Math.max(0,cur.base-cp.discountAmount):(cur.custom!=null?Math.max(0,cp.discountedPrice-cur.custom):cp.discountedPrice)):cur.base;}
 function wantsCt(){return cur.custom!=null&&f.elements.ct.value==='Yes';}
 function amount(){if(cur.base==null)return 0;return qty()*(unitPrice()+(wantsCt()?cur.custom:0));}
+var celeb=false;
+function party(){
+ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ var w=document.createElement('div'),cols=['#ff5a5f','#ffd166','#06d6a0','#4cc9f0','#b388ff','#ffffff'],i;
+ w.setAttribute('aria-hidden','true');w.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden;z-index:99999';
+ for(i=0;i<80;i++){
+  var e=document.createElement('i'),sz=6+Math.random()*7,dx=(Math.random()-.5)*220;
+  e.style.cssText='position:absolute;top:-20px;left:'+(Math.random()*100)+'%;width:'+sz+'px;height:'+(sz*1.6)+'px;background:'+cols[i%cols.length]+';border-radius:2px';
+  w.appendChild(e);
+  if(e.animate)e.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:'translate('+dx+'px,'+(window.innerHeight+40)+'px) rotate('+(360+Math.random()*540)+'deg)',opacity:.9}],{duration:1800+Math.random()*1400,delay:Math.random()*500,easing:'cubic-bezier(.2,.6,.4,1)',fill:'forwards'});
+ }
+ document.body.appendChild(w);setTimeout(function(){if(w.parentNode)w.parentNode.removeChild(w);},3800);
+}
 function cpMsg(){
  var m=$('cpm');m.className='cpm';m.textContent='';
- if(!cp)return;
- if(!cpOn()){m.className='cpm no';m.textContent=cpExpired()?'That coupon has expired.':cur.type!=='hoodie'?cp.code+' is valid on hoodies only.':(!cp.anyStyle&&f.elements.zipper.value!=='Pullover')?'Warning: '+cp.code+' works on Pullover hoodies only, so it is not applied to a Zipper hoodie. Choose Pullover to use it.':cp.code+' works only with custom text. Choose custom text: Yes to use it.';return;}
- m.textContent=cp.code+' applied: '+(cp.discountAmount!=null?rs(cur.base)+' - '+rs(cp.discountAmount)+' = '+rs(unitPrice()):(cur.custom!=null?rs(cp.discountedPrice-cur.custom)+' + '+rs(cur.custom)+' custom text = '+rs(cp.discountedPrice):rs(cp.discountedPrice)))+' per piece.'+(cp.anyStyle?'':' Coupon is for Pullover style.')+(cp.greet?' '+cp.greet:'');m.className='cpm ok';}
+ if(!cp){celeb=false;return;}
+ if(!cpOn()){celeb=false;m.className='cpm no';m.textContent=cpExpired()?'That coupon has expired.':cur.type!=='hoodie'?cp.code+' is valid on hoodies only.':(!cp.anyStyle&&f.elements.zipper.value!=='Pullover')?'Warning: '+cp.code+' works on Pullover hoodies only, so it is not applied to a Zipper hoodie. Choose Pullover to use it.':cp.code+' works only with custom text. Choose custom text: Yes to use it.';return;}
+ m.textContent=cp.code+' applied: '+(cp.discountAmount!=null?rs(cur.base)+' - '+rs(cp.discountAmount)+' = '+rs(unitPrice()):(cur.custom!=null?rs(cp.discountedPrice-cur.custom)+' + '+rs(cur.custom)+' custom text = '+rs(cp.discountedPrice):rs(cp.discountedPrice)))+' per piece.'+(cp.anyStyle?'':' Coupon is for Pullover style.')+(cp.greet?' '+cp.greet:'');m.className='cpm ok';
+ if(cp.greet&&!celeb){celeb=true;party();if(m.animate)m.animate([{transform:'scale(.94)',opacity:.3},{transform:'scale(1.04)',opacity:1},{transform:'scale(1)',opacity:1}],{duration:550,easing:'ease-out'});}}
 function upd(){
  var hf=cpOn();if(hf)$('qty').value=1;$('qty').closest('label').hidden=true;$('zipper-wrap').hidden=(cur.type!=='hoodie');
  if(cur.base==null){$('amt').textContent='To be confirmed';return;}
