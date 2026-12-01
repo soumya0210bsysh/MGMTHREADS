@@ -1673,16 +1673,6 @@ function promo(prod){var a=d.createElement('a');a.className='wa-promo';a.target=
  a.innerHTML='<i>'+ICON+'</i><span><b>Group discount available</b>Ordering for friends or your batch? Ask us on WhatsApp.</span>';return a;}
 /* home page */
 var hh=d.querySelector('#p-home .hm-hero');if(hh&&hh.parentNode){var hw=d.createElement('div');hw.className='hm-w';hw.appendChild(promo(''));hh.parentNode.insertBefore(hw,hh.nextSibling);}
-/* hoodie / t-shirt listing pages */
-['p-explore','p-hoodies','p-tshirts'].forEach(function(id){var sec=d.getElementById(id),sub=sec&&sec.querySelector('.sub');if(sub)sub.parentNode.insertBefore(promo(''),sub.nextSibling);});
-/* each product page, above the Order button */
-d.querySelectorAll('.buy').forEach(function(b){var p=b.getAttribute('data-p')||'';b.parentNode.insertBefore(promo(p),b);});
-/* order form: WhatsApp icon under the coupon row */
-var cpw=d.getElementById('cpw');
-if(cpw){var a=d.createElement('a');a.className='wa-ask';a.target='_blank';a.rel='noopener';a.href=link('');
- a.innerHTML='<i>'+ICON+'</i><span>Ask for group discount on WhatsApp</span>';
- a.addEventListener('click',function(){a.href=link((d.getElementById('op')||{}).textContent||'');});
- cpw.parentNode.insertBefore(a,cpw.nextSibling);}
 })();
 </script>
 </body>
