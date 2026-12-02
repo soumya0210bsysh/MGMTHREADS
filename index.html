@@ -744,7 +744,7 @@ a.hm-lnk{display:inline-block;text-decoration:none}
 <button class="x" type="button" id="ox" aria-label="Close">&times;</button>
 <div id="s1">
 <h2 id="ot" class="hd">Buy now</h2><p class="for" id="op"></p>
-<form id="oform" autocomplete="on">
+<form id="oform" autocomplete="on" novalidate>
 <label class="f"><span>Name</span><input type="text" id="n" name="name" required autocomplete="name"></label>
 <label class="f"><span>Contact number</span><input type="tel" id="c" name="tel" required inputmode="tel" autocomplete="tel" pattern="[0-9+ \-]{10,15}" title="Enter a valid phone number"></label>
 <label class="f"><span>Batch</span><select id="b" name="batch" required><option value="">Select batch</option><option>PG</option><option>Faculty</option><option>2021</option><option>2022</option><option>2023</option><option>2024</option><option>2025</option><option>2026</option></select></label>
@@ -1016,7 +1016,11 @@ f.addEventListener('submit',function(e){
  e.preventDefault();
  var v=function(n){var x=f.elements[n];return x&&x.value?x.value.trim():'';};
  var y=v('ct')==='Yes';
- var bad=function(el,msg){el.setCustomValidity(msg);el.reportValidity();el.focus();};
+ var bad=function(el,msg){var e1=$('fe1');if(e1)e1.textContent=msg;try{el.focus();if(el.scrollIntoView)el.scrollIntoView({block:'center'});}catch(x){}return false;};
+ $('fe1').textContent='';
+ if(!v('batch')){return bad($('b'),'Please select your batch.');}
+ if(!v('size')){return bad(f.querySelector('input[name=size]'),'Please select a size.');}
+ if(cur.custom!=null&&!v('ct')){return bad(f.querySelector('input[name=ct]'),'Please choose whether you want custom text.');}
  var digits=v('tel').replace(/\D/g,'');
  if(!v('name')){return bad($('n'),'Please enter your name.');}
  if(digits.length<10||digits.length>13){return bad($('c'),'Enter a valid phone number (10-13 digits).');}
@@ -1024,7 +1028,7 @@ f.addEventListener('submit',function(e){
  if(y&&!v('text')){return bad(t,'Please enter the text to print.');}
  var qn=cpOn()?1:Math.floor(Number(v('qty')||1));
  if(!(qn>=1&&qn<=20)){return bad($('qty'),'Enter a quantity from 1 to 20.');}
- if($('cpn').value.trim()&&!cp){return bad($('cpn'),'Tap Apply to use your coupon, or clear the code.');}
+ if($('cpn').value.trim()&&!cp){$('cpn').value='';$('cpm').textContent='';$('cpm').className='cpm';}
  data={product:prod,name:v('name'),tel:v('tel'),batch:v('batch'),dept:v('dept'),size:v('size'),zipper:(cur.type==='hoodie'&&!cpOn())?(v('zipper')||'Pullover'):'',ct:y?'Yes':'No',text:y?v('text'):'',qty:qn,coupon:disc()?cp.code:'',unit:unitPrice(),amount:amount()};
  keep();if(nopay()){go2();}else toPay();});
 $('pb').addEventListener('click',function(){show(0);});
@@ -1083,8 +1087,8 @@ function post(mine,img,ok,fail){
  var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort();},45000);
  fetch(cur.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},signal:ctl?ctl.signal:undefined,
   body:JSON.stringify({cid:mine.cid,type:cur.type,product:mine.product,name:mine.name,tel:mine.tel,batch:mine.batch,dept:mine.dept||'',size:mine.size,zipper:mine.zipper||'',ct:mine.ct,text:mine.text,qty:mine.qty||1,coupon:mine.coupon||'',amount:mine.amount,shot:img,hp:''})})
- .then(function(r){return r.json();})
- .then(function(j){clearTimeout(to);if(data!==mine)return;if(j&&j.ok)ok(j);else fail('We could not save your order. Please try again.');})
+ .then(function(r){return r.text();})
+ .then(function(txt){var j=null;try{j=JSON.parse(txt);}catch(e){}clearTimeout(to);if(data!==mine)return;if(j&&j.ok)ok(j);else fail('We could not save your order. Please try again.');})
  .catch(function(){clearTimeout(to);if(data!==mine)return;fail('Could not submit. Check your connection and try again - it will not create a duplicate order.');});}
 function submit(){
  if(sending||!chosen||!data)return;
