@@ -571,6 +571,17 @@ a.hm-lnk{display:inline-block;text-decoration:none}
 .adm-kdel{color:#ff9a83}
 .adm-kdel.arm{background:#ff9a83;color:#111;border-color:#ff9a83}
 .adm-acts .go{flex:1;margin:0;width:auto;min-width:130px}
+
+/* ===== VENDOR GUIDE GENERATOR (new; existing order-slip UI unchanged) ===== */
+.adm-vtools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.adm-vtools .sm{flex:1}
+.adm-vitem{display:flex;align-items:center;gap:10px;background:#1e1e1e;border:1px solid #343434;border-radius:14px;padding:11px 12px}
+.adm-vitem input{flex:none;width:20px;height:20px;accent-color:#f5f3ee}
+.adm-vitem label{display:block;flex:1;min-width:0;cursor:pointer}
+.adm-vitem b{display:block;font-size:.92rem}
+.adm-vitem small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px;overflow-wrap:anywhere}
+.adm-vcount{color:var(--muted);font-size:.82rem;margin:0 0 10px}
+.adm-vgenerate{width:100%;margin-top:12px}
 </style>
 </head>
 <body class="hm">
@@ -1196,7 +1207,7 @@ if(szl&&szc){
 </div>
 <div id="adm-m" hidden>
 <h2>Seller area</h2><p class="for">What do you want to open?</p>
-<div class="adm-menu"><button class="btn go" type="button" id="adm-m-o">Order slips</button><button class="btn go" type="button" id="adm-m-k">Coupon codes</button></div>
+<div class="adm-menu"><button class="btn go" type="button" id="adm-m-o">Order slips</button><button class="btn go" type="button" id="adm-m-v">Vendor guide generator</button><button class="btn go" type="button" id="adm-m-k">Coupon codes</button></div>
 </div>
 <div id="adm-b" hidden>
 <div class="adm-top"><button class="sm" type="button" id="adm-bm">&larr; Menu</button></div>
@@ -1205,6 +1216,17 @@ if(szl&&szc){
 <div class="adm-flt" id="adm-flt"><button type="button" class="sm on" data-f="todo">To print</button><button type="button" class="sm" data-f="done">Given</button><button type="button" class="sm" data-f="all">All</button></div>
 <div class="adm-bulk" id="adm-bulk" hidden><button class="btn go" type="button" id="adm-all">Download all not given</button></div>
 <div class="adm-list" id="adm-l"></div>
+</div>
+<div id="adm-v" hidden>
+<div class="adm-top"><button class="sm" type="button" id="adm-vback">&larr; Menu</button></div>
+<h2>Vendor guide</h2><p class="for" id="adm-vnote">Select the orders to include in this vendor PDF.</p>
+<input class="adm-in" id="adm-vq" type="text" placeholder="Search name, phone, order ID" autocomplete="off">
+<div class="adm-flt" id="adm-vflt"><button type="button" class="sm" data-f="todo">To print</button><button type="button" class="sm" data-f="done">Given</button><button type="button" class="sm on" data-f="all">All</button></div>
+<div class="adm-vtools"><button class="sm" type="button" id="adm-vselect">Select all shown</button><button class="sm" type="button" id="adm-vclear">Clear selection</button></div>
+<p class="adm-vcount" id="adm-vcount">0 orders selected</p>
+<div class="adm-list" id="adm-vlist"></div>
+<p class="adm-err" id="adm-verr" role="alert"></p>
+<button class="btn go adm-vgenerate" type="button" id="adm-vgen" disabled>Generate Vendor Guide PDF</button>
 </div>
 <div id="adm-c" hidden>
 <div class="adm-top"><button class="sm" type="button" id="adm-back">&larr; Orders</button><span class="for" id="adm-id" style="margin:0"></span></div>
@@ -1240,7 +1262,7 @@ var MY_NUM='918224056131';              /* number the vendor should call (digits
 var d=document,$=function(i){return d.getElementById(i);};
 var flt='todo',box=$('adm'),pass='',orders=[],cur=null,blob=null,fname='',busy=false;
 var W=1050,H=1580;                 /* A5 portrait at 180 dpi */
-function show(id){['adm-a','adm-m','adm-b','adm-c','adm-k'].forEach(function(k){$(k).hidden=(k!==id);});$('adm-x').parentNode.scrollTop=0;}
+function show(id){['adm-a','adm-m','adm-b','adm-v','adm-c','adm-k'].forEach(function(k){$(k).hidden=(k!==id);});$('adm-x').parentNode.scrollTop=0;}
 function open(){box.hidden=false;d.body.style.overflow='hidden';if(pass){show('adm-m');}else{show('adm-a');$('adm-p').value='';$('adm-e').textContent='';setTimeout(function(){$('adm-p').focus();},30);}}
 function close(){box.hidden=true;d.body.style.overflow='';}
 $('adm-open').addEventListener('click',open);
@@ -1280,7 +1302,7 @@ function plabel(p){
 function norm(o){
  var r={id:pick(o,/^(cid|orderid|oid|id|order|ordernumber|orderno)$/),when:pick(o,/time|date|when/),product:pick(o,/product|design|item/),
   name:pick(o,/^(name|customer|customername|fullname)$/),tel:pick(o,/tel|phone|mobile|contact|whatsapp/),batch:pick(o,/batch/),dept:pick(o,/dept|department/),
-  size:pick(o,/size/),zipper:pick(o,/zipper|hoodiestyle/),text:pick(o,/text|print/,/^ct$/,/givenforprint/),qty:pick(o,/^(qty|quantity|pcs|pieces)$/),coupon:pick(o,/coupon|code/),amount:pick(o,/amount|paid|total/),raw:o,done:''};
+  size:pick(o,/size/),zipper:pick(o,/zipper|hoodiestyle/),color:pick(o,/colou?r|shade/),text:pick(o,/text|print/,/^ct$/,/givenforprint/),qty:pick(o,/^(qty|quantity|pcs|pieces)$/),coupon:pick(o,/coupon|code/),amount:pick(o,/amount|paid|total/),raw:o,done:''};
  var m=r.text.match(/^yes\s*[-:\u2013]\s*["\u201c]?(.*?)["\u201d]?$/i);if(m)r.text=m[1];
  if(/^(no|none|n\/a|-|\u2014)?$/i.test(r.text))r.text='';
  r.product=plabel(r.product);
@@ -1358,6 +1380,89 @@ $('adm-all').addEventListener('click',function(){
    var cv=d.createElement('canvas'),tx=draw(o,imgs,cv);
    pages.push(pageData(cv,tx));cv.width=cv.height=1;i++;setTimeout(next,0);
   }).catch(fail);
+ }
+ next();
+});
+
+
+/* ---- vendor guide: selected orders + one consolidated first page ---- */
+var vendorFilter='all',vendorSelected={},vendorBusy=false;
+function vendorKey(o){var i=orders.indexOf(o);return o.id?'id:'+o.id:'row:'+i;}
+function vendorChosen(){return orders.filter(function(o){return !!vendorSelected[vendorKey(o)];});}
+function vendorStyle(o){
+ var z=String(o.zipper||'').toLowerCase(),p=String(o.product||'').toLowerCase(),raw='';
+ Object.keys(o.raw||{}).forEach(function(k){if(/^(style|hoodietype|producttype|garmenttype|type)$/i.test(k.replace(/[^a-z]/gi,'')))raw+=' '+o.raw[k];});
+ var v=z+' '+p+' '+raw;
+ if(/zipper|full.?zip|zip hoodie/.test(v)||/^(yes|true|1)$/i.test(z))return 'Zipper';
+ if(/pullover|pull.?over/.test(v)||/^(no|false|0)$/i.test(z))return 'Pullover';
+ return 'Other / unspecified';
+}
+function vendorColour(o){
+ var v=String(o.color||'').trim();
+ if(!v){var p=String(o.product||'');var m=p.match(/\b(black|white|grey|gray|navy|blue|beige|cream|maroon|red|green|brown)\b/i);if(m)v=m[1];}
+ if(!v)return 'Not specified';
+ return v.replace(/\s+/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase();});
+}
+function vendorSize(o){return String(o.size||'Not specified').trim().toUpperCase();}
+function vendorQty(o){var n=parseInt(String(o.qty||'').replace(/[^0-9-]/g,''),10);return n>0?n:1;}
+function vendorRender(){
+ var q=$('adm-vq').value.trim().toLowerCase(),l=$('adm-vlist'),n=0;l.innerHTML='';
+ orders.forEach(function(o){
+  if(vendorFilter==='todo'&&o.done)return;if(vendorFilter==='done'&&!o.done)return;
+  if(q&&(o.name+' '+o.tel+' '+o.id+' '+o.product+' '+o.batch+' '+o.color).toLowerCase().indexOf(q)<0)return;
+  n++;var key=vendorKey(o),row=d.createElement('div');row.className='adm-vitem';
+  var cb=d.createElement('input');cb.type='checkbox';cb.checked=!!vendorSelected[key];cb.id='adm-vc-'+n;
+  cb.addEventListener('change',function(){if(cb.checked)vendorSelected[key]=true;else delete vendorSelected[key];vendorUpdateCount();});
+  var lab=d.createElement('label');lab.htmlFor=cb.id;
+  var b=d.createElement('b');b.textContent=(o.name||'(no name)')+(o.size?' · '+o.size:'');
+  var sm=d.createElement('small');sm.textContent=(o.id?o.id+' · ':'')+(o.product||'Hoodie')+' · '+vendorStyle(o)+' · '+vendorColour(o)+' · Qty '+vendorQty(o);
+  lab.appendChild(b);lab.appendChild(sm);row.appendChild(cb);row.appendChild(lab);l.appendChild(row);
+ });
+ $('adm-vnote').textContent=n?n+' matching order'+(n===1?'':'s')+'. Select any combination, including orders already marked given.':'No matching orders.';
+ vendorUpdateCount();
+}
+function vendorUpdateCount(){var n=vendorChosen().length;$('adm-vcount').textContent=n+' order'+(n===1?'':'s')+' selected';$('adm-vgen').disabled=vendorBusy||!n;$('adm-vgen').textContent=vendorBusy?'Preparing vendor guide…':'Generate Vendor Guide PDF ('+n+')';}
+$('adm-m-v').addEventListener('click',function(){vendorSelected={};vendorFilter='all';$('adm-vq').value='';[].forEach.call($('adm-vflt').children,function(x){x.classList.toggle('on',x.getAttribute('data-f')==='all');});show('adm-v');vendorRender();});
+$('adm-vback').addEventListener('click',function(){show('adm-m');});
+$('adm-vq').addEventListener('input',vendorRender);
+$('adm-vflt').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;vendorFilter=b.getAttribute('data-f');[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});vendorRender();});
+$('adm-vselect').addEventListener('click',function(){var q=$('adm-vq').value.trim().toLowerCase();orders.forEach(function(o){if(vendorFilter==='todo'&&o.done)return;if(vendorFilter==='done'&&!o.done)return;if(q&&(o.name+' '+o.tel+' '+o.id+' '+o.product+' '+o.batch+' '+o.color).toLowerCase().indexOf(q)<0)return;vendorSelected[vendorKey(o)]=true;});vendorRender();});
+$('adm-vclear').addEventListener('click',function(){vendorSelected={};vendorRender();});
+function drawVendorSummary(list,cv){
+ cv.width=W;cv.height=H;var c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,H);c.textBaseline='alphabetic';
+ var total=list.reduce(function(a,o){return a+vendorQty(o);},0),styles=['Zipper','Pullover','Other / unspecified'];
+ c.fillStyle='#111';c.fillRect(0,0,W,190);c.fillStyle='#fff';c.textAlign='left';c.font='italic 900 54px "Arial Black",'+F;c.fillText('MGMTHREADS',48,78);c.font='700 25px '+F;c.fillStyle='#bbb';c.fillText('CONSOLIDATED PRODUCTION COPY',48,120);c.textAlign='right';c.fillStyle='#fff';c.font='900 39px '+F;c.fillText('VENDOR GUIDE',W-48,78);c.textAlign='left';
+ c.fillStyle='#777';c.font='700 20px '+F;c.fillText('PREPARED ON',48,238);c.fillStyle='#111';c.font='700 27px '+F;c.fillText(new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}),48,276);
+ c.fillStyle='#f0f0f0';rr(c,48,305,W-96,100,16);c.fill();c.fillStyle='#777';c.font='700 19px '+F;c.fillText('SELECTED ORDERS',72,344);c.fillText('TOTAL PIECES',W/2+20,344);c.fillStyle='#111';c.font='900 43px '+F;c.fillText(String(list.length),72,389);c.fillText(String(total),W/2+20,389);
+ var y=455,known=['XS','S','M','L','XL','2XL','XXL','3XL','4XL'];
+ styles.forEach(function(style){
+  var group=list.filter(function(o){return vendorStyle(o)===style;});if(!group.length)return;
+  var colors=[];group.forEach(function(o){var co=vendorColour(o);if(colors.indexOf(co)<0)colors.push(co);});
+  var preferred=['Black','White','Grey','Gray','Navy','Blue','Beige','Cream','Maroon','Red','Green','Brown','Not specified'];
+  colors.sort(function(a,b){var ai=preferred.indexOf(a),bi=preferred.indexOf(b);if(ai<0)ai=99;if(bi<0)bi=99;return ai-bi||a.localeCompare(b);});
+  var sizes=[];group.forEach(function(o){var z=vendorSize(o);if(sizes.indexOf(z)<0)sizes.push(z);});
+  sizes.sort(function(a,b){var ai=known.indexOf(a),bi=known.indexOf(b);if(ai<0)ai=100;if(bi<0)bi=100;return ai-bi||a.localeCompare(b);});
+  c.fillStyle='#111';c.font='900 29px '+F;c.fillText(style.toUpperCase()+' HOODIES',48,y);y+=24;
+  var x=48,tw=W-96,first=150,last=110,other=(tw-first-last)/colors.length,headY=y,hh=48,rh=39;
+  c.fillStyle='#222';c.fillRect(x,headY,tw,hh);c.fillStyle='#fff';c.font='700 '+(colors.length>5?15:18)+'px '+F;c.textAlign='left';c.fillText('SIZE',x+14,headY+31);
+  colors.forEach(function(co,i){c.textAlign='center';c.fillText(co.toUpperCase().slice(0,Math.max(8,Math.floor(other/9))),x+first+i*other+other/2,headY+31);});c.fillText('TOTAL',x+tw-last/2,headY+31);y+=hh;
+  sizes.forEach(function(sz,ri){var yy=y+ri*rh;c.fillStyle=ri%2?'#f3f3f3':'#e9e9e9';c.fillRect(x,yy,tw,rh);c.fillStyle='#111';c.font='700 19px '+F;c.textAlign='left';c.fillText(sz,x+14,yy+26);var rowTotal=0;
+   colors.forEach(function(co,i){var q=group.filter(function(o){return vendorSize(o)===sz&&vendorColour(o)===co;}).reduce(function(a,o){return a+vendorQty(o);},0);rowTotal+=q;c.textAlign='center';c.font='700 19px '+F;c.fillText(q?String(q):'—',x+first+i*other+other/2,yy+26);});c.textAlign='center';c.font='900 19px '+F;c.fillText(String(rowTotal),x+tw-last/2,yy+26);
+  });
+  y+=sizes.length*rh+32;
+ });
+ c.fillStyle='#111';c.fillRect(48,Math.min(y+5,1320),W-96,3);c.fillStyle='#111';c.font='900 26px '+F;c.textAlign='left';c.fillText('GRAND TOTAL',48,Math.min(y+52,1370));c.textAlign='right';c.font='900 36px '+F;c.fillText(total+' PCS',W-48,Math.min(y+56,1374));
+ c.textAlign='left';c.fillStyle='#777';c.font='600 17px '+F;c.fillText('Individual order specifications follow on the next pages.',48,1485);c.fillText('Generated from the selected orders only.',48,1515);
+}
+$('adm-vgen').addEventListener('click',function(){
+ if(vendorBusy)return;var list=vendorChosen();if(!list.length)return;
+ vendorBusy=true;vendorUpdateCount();$('adm-verr').textContent='';var b=this,pages=[],i=0;
+ try{var cv=d.createElement('canvas');drawVendorSummary(list,cv);pages.push(pageData(cv,[]));cv.width=cv.height=1;}catch(e){vendorBusy=false;$('adm-verr').textContent='Could not create the vendor summary on this device.';vendorUpdateCount();return;}
+ function fail(){vendorBusy=false;$('adm-verr').textContent='Could not build the combined vendor PDF on this device. Please try again.';vendorUpdateCount();}
+ function next(){
+  if(i>=list.length){try{var out=pdfFromPages(pages),u=URL.createObjectURL(out),a=d.createElement('a');a.href=u;a.download='MGMTHREADS-Vendor-Guide-'+list.length+'-orders.pdf';d.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},8000);}catch(e){fail();return;}vendorBusy=false;vendorUpdateCount();return;}
+  b.textContent='Preparing '+(i+1)+' of '+list.length+'…';var o=list[i],ph=photos(o.product);
+  Promise.all(ph.map(function(p){return loadImg(p.src);})).then(function(ims){var imgs=ph.map(function(p,k){return {label:p.label,im:ims[k]};}).filter(function(x){return x.im;});var page=d.createElement('canvas'),tx=draw(o,imgs,page);pages.push(pageData(page,tx));page.width=page.height=1;i++;setTimeout(next,0);}).catch(fail);
  }
  next();
 });
