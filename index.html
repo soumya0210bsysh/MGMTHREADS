@@ -1747,7 +1747,7 @@ function draw(o,imgs,cv){
  var df=fit(c,dname,dw-52,30,24,16,'700');c.fillStyle='#555';c.font='700 '+df.size+'px '+F;c.fillText(df.lines[0],dx+26,by+bh-24);
  /* hoodie style */
  lab('HOODIE STYLE',M,482);
- c.fillStyle='#111';c.font='900 52px '+F;c.fillText(String(o.zipper||'NOT SPECIFIED').toUpperCase(),M,538);
+ c.fillStyle='#111';c.font='900 52px '+F;var vs=vendorStyle(o),isZ=(vs==='Zipper');c.fillText(isZ?'ZIPPER':(vs==='Pullover'?'NON-ZIPPER':String(o.zipper||'NOT SPECIFIED').toUpperCase()),M,538);
  var q=parseInt(o.qty,10)||1;
  if(q>1){c.textAlign='right';c.fillStyle='#111';c.font='900 40px '+F;c.fillText('QTY '+q+' pcs',W-M,538);c.textAlign='left';}
  /* name */
@@ -1767,14 +1767,17 @@ function draw(o,imgs,cv){
   c.fillStyle='#555';c.font='700 22px '+F;c.fillText('CUSTOM NAME:  NONE',M+26,cy+43);
  }
  /* mockups */
- var my=cy+ch+46;lab('DESIGN MOCKUPS',M,my);
- var vy=1330,gy=my+16,gh=vy-24-gy,n=Math.max(imgs.length,1),gap=22,gw=(CW-gap*(n-1))/n;
+ var my=cy+ch+46,vy=1330;
+ if(isZ){var zy=my-14,zh=vy-24-zy;c.fillStyle='#f1f1f1';rr(c,M,zy,CW,zh,18);c.fill();c.fillStyle='#111';c.font='900 190px '+F;c.textAlign='center';c.textBaseline='middle';c.fillText('ZIPPER',W/2,zy+zh/2);c.textBaseline='alphabetic';c.textAlign='left';}
+ else{lab('DESIGN MOCKUPS',M,my);
+ var gy=my+16,gh=vy-24-gy,n=Math.max(imgs.length,1),gap=22,gw=(CW-gap*(n-1))/n;
  if(imgs.length){
   imgs.forEach(function(it,i){
    var gx=M+i*(gw+gap);c.fillStyle='#f1f1f1';rr(c,gx,gy,gw,gh,18);c.fill();
    if(it.im){c.save();rr(c,gx,gy,gw,gh,18);c.clip();contain(c,it.im,gx+8,gy+8,gw-16,gh-16);c.restore();}
   });
  }else{c.fillStyle='#f1f1f1';rr(c,M,gy,CW,gh,18);c.fill();c.fillStyle='#777';c.font='600 24px '+F;c.textAlign='center';c.fillText('No mockup photo found for "'+String(o.product||'?').slice(0,40)+'"',W/2,gy+gh/2);c.textAlign='left';}
+ }
  /* vendor message */
  var vh=180;c.lineWidth=6;c.strokeStyle='#111';rr(c,M,vy,CW,vh,26);c.stroke();
  c.fillStyle='#111';c.font='800 24px '+F;c.fillText('MESSAGE FOR VENDOR',M+36,vy+54);
