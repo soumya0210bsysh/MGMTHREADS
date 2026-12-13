@@ -1240,6 +1240,7 @@ if(szl&&szc){
 <div class="adm-top"><button class="sm" type="button" id="adm-back">&larr; Orders</button><span class="for" id="adm-id" style="margin:0"></span></div>
 <div class="adm-ct" id="adm-ct" hidden><span>Custom text</span><b id="adm-ctv"></b><button class="sm" type="button" id="adm-cp">Copy</button></div>
 <div class="adm-pay" id="adm-pay"><div class="adm-ph"><b>Payment check</b><span class="adm-pst" id="adm-pst">Pending</span></div><p class="for" id="adm-pam"></p><div id="adm-pbox"></div><button class="btn go" type="button" id="adm-ap">Approve payment for printing</button></div>
+<div class="adm-sty" style="margin:0 0 14px"><p class="for" style="margin:0 0 8px">Hoodie style (printed on the slip)</p><div class="adm-flt" id="adm-sty" style="margin:0"><button type="button" class="sm" data-z="Pullover">Pullover</button><button type="button" class="sm" data-z="Zipper">Zipper</button></div></div>
 <div id="adm-dt" style="margin:0 0 14px;border:1px solid var(--line);border-radius:14px;padding:6px 14px;font-size:.88rem"></div>
 <canvas class="adm-cv" id="adm-cv" aria-label="Order slip preview"></canvas>
 <p class="adm-err" id="adm-e2" role="alert"></p>
@@ -1299,7 +1300,7 @@ $('adm-f').addEventListener('submit',function(e){
  load(p,function(err,list){
   busy=false;$('adm-go').disabled=false;$('adm-go').textContent='Unlock';
   if(err){$('adm-e').textContent=err;return;}
-  pass=p;orders=list.map(norm);orders.forEach(function(o){if(o.id&&G[o.id])o.done=G[o.id];if(o.id&&P[o.id])o.payOk=P[o.id];});$('adm-p').value='';show('adm-m');$('adm-q').value='';render();
+  pass=p;orders=list.map(norm);orders.forEach(function(o){if(o.id&&G[o.id])o.done=G[o.id];if(o.id&&P[o.id])o.payOk=P[o.id];if(o.id&&Z[o.id])o.zipper=Z[o.id];});$('adm-p').value='';show('adm-m');$('adm-q').value='';render();
  });
 });
 
@@ -1358,6 +1359,9 @@ function setMk(){var b=$('adm-mk'),on=!!(cur&&cur.done);b.classList.toggle('on',
 var GK='adm_given_v1',G={};
 try{G=JSON.parse(localStorage.getItem(GK)||'{}')||{};}catch(e){G={};}
 function saveG(){try{localStorage.setItem(GK,JSON.stringify(G));}catch(e){}}
+var ZK='adm_style_v1',Z={},curImgs=null;
+try{Z=JSON.parse(localStorage.getItem(ZK)||'{}')||{};}catch(e){Z={};}
+function saveZ(){try{localStorage.setItem(ZK,JSON.stringify(Z));}catch(e){}}
 var PK='adm_pay_v1',P={};
 try{P=JSON.parse(localStorage.getItem(PK)||'{}')||{};}catch(e){P={};}
 function saveP(){try{localStorage.setItem(PK,JSON.stringify(P));}catch(e){}}
@@ -1822,20 +1826,35 @@ function showDetails(o){
  });
  box.hidden=!n;
 }
+function setSty(){
+ var z=String(cur&&cur.zipper||'');
+ [].forEach.call($('adm-sty').children,function(b){var v=b.getAttribute('data-z');b.classList.toggle('on',v==='Zipper'?/^zip/i.test(z):/pullover/i.test(z));});
+}
+function buildSlip(){
+ if(!cur||!curImgs)return;
+ var cv=$('adm-cv'),tx=draw(cur,curImgs,cv);$('adm-e2').textContent='';
+ try{blob=pdfFromCanvas(cv,tx);}catch(e){$('adm-e2').textContent='Could not build the PDF on this device.';return;}
+ fname='Order-slip-'+(cur.id||'order').replace(/[^A-Za-z0-9_-]/g,'')+'.pdf';
+ $('adm-dl').disabled=false;
+ var f=new File([blob],fname,{type:'application/pdf'});
+ var can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[f]}));}catch(e){}
+ $('adm-sh').hidden=!can;$('adm-sh').disabled=!can;
+}
+$('adm-sty').addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b||!cur)return;
+ var z=b.getAttribute('data-z');cur.zipper=z;
+ if(cur.id){Z[cur.id]=z;saveZ();}
+ setSty();buildSlip();
+});
 function pickOrder(o){
  showDetails(o);cur=o;blob=null;$('adm-e2').textContent='';$('adm-id').textContent=o.id||'';show('adm-c');
  setMk();setPay(o);$('adm-ct').hidden=!o.text;$('adm-ctv').textContent=o.text||'';$('adm-cp').textContent='Copy';
  $('adm-dl').disabled=true;$('adm-sh').disabled=true;
  var ph=photos(o.product);
+ curImgs=null;setSty();
  Promise.all(ph.map(function(p){return loadImg(p.src);})).then(function(ims){
-  var imgs=ph.map(function(p,i){return {label:p.label,im:ims[i]};}).filter(function(x){return x.im;});
-  var cv=$('adm-cv'),tx=draw(o,imgs,cv);
-  try{blob=pdfFromCanvas(cv,tx);}catch(e){$('adm-e2').textContent='Could not build the PDF on this device.';return;}
-  fname='Order-slip-'+(o.id||'order').replace(/[^A-Za-z0-9_-]/g,'')+'.pdf';
-  $('adm-dl').disabled=false;
-  var f=new File([blob],fname,{type:'application/pdf'});
-  var can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[f]}));}catch(e){}
-  $('adm-sh').hidden=!can;$('adm-sh').disabled=!can;
+  curImgs=ph.map(function(p,i){return {label:p.label,im:ims[i]};}).filter(function(x){return x.im;});
+  if(cur===o)buildSlip();
  });
 }
 $('adm-cp').addEventListener('click',function(){
